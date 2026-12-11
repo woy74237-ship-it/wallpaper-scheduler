@@ -1,6 +1,7 @@
 ﻿# Microsoft Store 版（MSIX）を作成する
 #   dist\store\WallpaperScheduler-v<バージョン>.msix … Partner Center にアップロードするパッケージ
-#   dist\store\layout\                               … パッケージの中身（-Register で試すときに使う）
+#   dist\store\layout\                               … MSIX の中身
+#   dist\store\dev\                                  … -Register で開発版として登録する中身
 #
 # 使い方:
 #   .\package-store.ps1            … MSIX を作る（makeappx.exe が必要）
@@ -37,7 +38,8 @@ $version = '{0}.{1}.{2}.0' -f $v.Major, $v.Minor, [Math]::Max($v.Build, 0)
 
 # --- 中身を並べる ---
 $out = Join-Path $root 'dist\store'
-$layout = Join-Path $out 'layout'
+# 開発版として登録した中身は、登録中は消せないので、MSIX 用とは別のフォルダにする
+$layout = Join-Path $out $(if ($Register) { 'dev' } else { 'layout' })
 if (Test-Path $layout) {
     if ($Register) { Get-AppxPackage -Name $identity.IdentityName | Remove-AppxPackage }
     Remove-Item -Recurse -Force $layout

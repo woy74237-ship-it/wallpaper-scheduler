@@ -19,6 +19,8 @@ $src = @((Join-Path $PSScriptRoot 'Screenshots.cs')) + (Get-ChildItem (Join-Path
 & $csc /nologo /target:winexe /codepage:65001 /main:Screenshots `
     "/win32manifest:$root\assets\app.manifest" "/resource:$root\assets\app.ico,WallpaperScheduler.app.ico" `
     /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Runtime.Serialization.dll /r:System.Core.dll `
+    "/r:$env:WINDIR\System32\WinMetadata\Windows.ApplicationModel.winmd" "/r:$env:WINDIR\System32\WinMetadata\Windows.Foundation.winmd" `
+    "/r:$env:WINDIR\Microsoft.NET\assembly\GAC_MSIL\System.Runtime\v4.0_4.0.0.0__b03f5f7f11d50a3a\System.Runtime.dll" `
     "/out:$tmp" $src
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Start-Process $tmp -ArgumentList "`"$out`"", "`"$wallpapers`"", $At -Wait
