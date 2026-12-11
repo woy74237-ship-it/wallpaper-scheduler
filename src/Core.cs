@@ -383,6 +383,8 @@ namespace WallpaperScheduler
         public static void Set(string path, string style)
         {
             if (!File.Exists(path)) throw new FileNotFoundException("画像ファイルが見つかりません。", path);
+            // Store 版はレジストリへの書き込みが隔離されて表示方法が反映されないため、COM で設定する
+            if (PackageInfo.IsPackaged) { DesktopWallpaper.Set(Path.GetFullPath(path), style); return; }
 
             string wallpaperStyle = "10", tile = "0";
             switch (style)
@@ -413,6 +415,7 @@ namespace WallpaperScheduler
 
         public static bool IsEnabled()
         {
+            if (PackageInfo.IsPackaged) return PackagedStartup.IsRegistered();
             using (var k = Registry.CurrentUser.OpenSubKey(RunKey))
                 return k != null && k.GetValue(ValueName) != null;
         }
@@ -422,6 +425,7 @@ namespace WallpaperScheduler
 
         public static bool IsAutostartLaunch(string[] args)
         {
+            if (PackageInfo.IsPackaged) return PackagedStartup.IsStartupLaunch();
             return args != null && args.Any(a => string.Equals(a, AutostartArg, StringComparison.OrdinalIgnoreCase));
         }
 
@@ -434,6 +438,7 @@ namespace WallpaperScheduler
         /// Windows の「スタートアップ アプリ」に記録された「オフ」も消して、確実に有効にする
         public static void SetEnabled(bool enabled, bool clearWindowsBlock)
         {
+            if (PackageInfo.IsPackaged) { PackagedStartup.SetEnabled(enabled); return; }
             using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
             {
                 if (enabled) k.SetValue(ValueName, "\"" + Application.ExecutablePath + "\" " + AutostartArg);
@@ -449,6 +454,7 @@ namespace WallpaperScheduler
         /// （記録の先頭バイトの最下位ビットが 1 ならオフ。例: 01, 03 = オフ、00, 02 = オン）
         public static bool IsBlockedByWindows()
         {
+            if (PackageInfo.IsPackaged) return PackagedStartup.IsBlockedByWindows();
             try
             {
                 using (var k = Registry.CurrentUser.OpenSubKey(ApprovedKey))
@@ -505,6 +511,7 @@ namespace WallpaperScheduler
         /// 別の場所にある有効な exe の登録は変えない
         public static bool RepairIfBroken()
         {
+            if (PackageInfo.IsPackaged) return false; // Store 版は exe の場所が変わらない
             string raw = RegisteredValue();
             string path = RegisteredPath();
             if (raw == null || path == null) return false;

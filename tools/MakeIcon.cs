@@ -41,6 +41,23 @@ class MakeIcon
             using (var bmp = DrawOgp(1200, 630)) bmp.Save(args[1], ImageFormat.Png);
             return;
         }
+        if (args[0] == "--store")
+        {
+            // Microsoft Store 版（MSIX）のロゴ。背景は透明で、タスクバーやスタート メニューにそのまま載る
+            string dir = args[1];
+            Directory.CreateDirectory(dir);
+            foreach (var pair in new[] { Tuple.Create("Square44x44Logo.png", 44), Tuple.Create("Square150x150Logo.png", 150), Tuple.Create("StoreLogo.png", 50) })
+                using (var bmp = Draw(pair.Item2)) bmp.Save(Path.Combine(dir, pair.Item1), ImageFormat.Png);
+            using (var wide = new Bitmap(310, 150, PixelFormat.Format32bppArgb))
+            using (var icon = Draw(120))
+            using (var g = Graphics.FromImage(wide))
+            {
+                g.Clear(Color.Transparent);
+                g.DrawImage(icon, (310 - 120) / 2, (150 - 120) / 2, 120, 120);
+                wide.Save(Path.Combine(dir, "Wide310x150Logo.png"), ImageFormat.Png);
+            }
+            return;
+        }
         int[] sizes = { 16, 20, 24, 32, 40, 48, 64, 256 };
         var images = new List<byte[]>();
         foreach (int s in sizes)
